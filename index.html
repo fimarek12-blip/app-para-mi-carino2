@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestras Aventuras ❤️</title>
+  <!-- Tailwind CSS para estilos modernos y responsivos -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display para títulos románticos e Inter para lectura limpia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS y JS (Mapa Open Source con OpenStreetMap, 100% gratuito sin API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #fff5f7 0%, #fff0f3 50%, #fdf2f8 100%);
+      color: #3f2e3e;
+      overflow-x: hidden;
+    }
+
+    .font-serif-romantic {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Animaciones suaves para transiciones entre pantallas */
+    .fade-in {
+      animation: fadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Latido de corazón en pantalla de carga */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.15); }
+      45% { transform: scale(0.95); }
+      65% { transform: scale(1.12); }
+    }
+
+    .animate-heartbeat {
+      animation: heartbeat 1.4s infinite ease-in-out;
+    }
+
+    /* Sacudida suave si responde incorrectamente */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    /* Confeti flotante */
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 50;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
+
+  <!-- ===================================================================== -->
+  <!-- SELECTOR DE IDIOMA FLOTANTE (ESPAÑOL / CHECO)                         -->
+  <!-- ===================================================================== -->
+  <div class="fixed top-4 right-4 z-40 flex items-center gap-1 bg-white/90 backdrop-blur-md p-1.5 rounded-full shadow-md border border-rose-200/80">
+    <button
+      id="lang-btn-es"
+      onclick="setLanguage('es')"
+      aria-label="Cambiar a Español"
+      class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-200"
+    >
+      <!-- Bandera de España SVG -->
+      <svg class="w-4 h-3 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 750 500">
+        <rect width="750" height="500" fill="#c60b1e"/>
+        <rect width="750" height="250" y="125" fill="#ffc400"/>
+      </svg>
+      <span>ES</span>
+    </button>
+    <button
+      id="lang-btn-cs"
+      onclick="setLanguage('cs')"
+      aria-label="Přepnout do češtiny"
+      class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all duration-200"
+    >
+      <!-- Bandera de República Checa SVG -->
+      <svg class="w-4 h-3 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 900 600">
+        <rect width="900" height="600" fill="#d7141a"/>
+        <rect width="900" height="300" fill="#ffffff"/>
+        <path d="M 450,300 L 0,0 V 600 z" fill="#11457e"/>
+      </svg>
+      <span>CZ</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 1: FAKE LOADING (CARGA ROMÁNTICA INICIAL)                    -->
+  <!-- ===================================================================== -->
+  <section id="screen-loading" class="w-full max-w-md bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-rose-100 p-8 text-center fade-in">
+    <div class="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center bg-rose-50 rounded-full border-2 border-rose-200 shadow-inner">
+      <!-- Icono SVG de Corazón con destellos -->
+      <svg class="w-12 h-12 text-rose-500 animate-heartbeat" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span class="absolute -top-1 -right-1 text-xl">✨</span>
+      <span class="absolute bottom-0 -left-2 text-lg">💖</span>
+    </div>
+
+    <h1 id="loading-title" class="font-serif-romantic text-2xl font-bold text-rose-900 mb-2">Preparando nuestra historia...</h1>
+    <p id="loading-status-text" class="text-sm text-rose-600 font-medium h-6 mb-6 transition-all duration-300">
+      Cargando recuerdos...
+    </p>
+
+    <!-- Barra de progreso -->
+    <div class="w-full bg-rose-100 rounded-full h-3 overflow-hidden p-0.5 shadow-inner">
+      <div id="loading-progress-bar" class="bg-gradient-to-r from-rose-400 via-pink-500 to-amber-400 h-full rounded-full transition-all duration-200 ease-out" style="width: 0%"></div>
+    </div>
+    <p id="loading-percentage" class="text-xs text-rose-400 font-semibold mt-2">0%</p>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2: MENÚ PRINCIPAL DE MISIONES (QUEST LOG)                    -->
+  <!-- ===================================================================== -->
+  <main id="screen-menu" class="hidden w-full max-w-lg fade-in">
+    <!-- Encabezado de bienvenida -->
+    <header class="text-center mb-6">
+      <span id="menu-badge" class="inline-block px-3.5 py-1 rounded-full bg-amber-100/80 text-amber-800 text-xs font-bold tracking-wider uppercase mb-2 border border-amber-200">
+        Diario de Aventuras ✨
+      </span>
+      <h1 id="menu-title" class="font-serif-romantic text-3xl sm:text-4xl font-bold text-rose-950 mb-1">
+        Nuestras Misiones
+      </h1>
+      <p id="menu-subtitle" class="text-sm sm:text-base text-rose-700/80">
+        Selecciona una misión disponible para desbloquear tu sorpresa.
+      </p>
+    </header>
+
+    <!-- Contenedor dinámico de tarjetas de Misiones (Quests) -->
+    <div id="quests-container" class="space-y-4">
+      <!-- Se rellena automáticamente desde CONFIG -->
+    </div>
+
+    <footer class="text-center mt-8 space-y-2">
+      <p id="menu-footer-text" class="text-xs text-rose-400 font-medium">
+        Hecho con todo mi amor ❤️ • Más misiones próximamente
+      </p>
+      <!-- Botón discreto para reiniciar progreso mientras haces pruebas -->
+      <button id="reset-btn-label" onclick="requestResetProgress()" class="text-[11px] text-rose-300 hover:text-rose-500 underline underline-offset-2 transition">
+        Reiniciar progreso guardado
+      </button>
+      <div id="reset-confirm-box" class="hidden mt-2 p-3 bg-white/90 rounded-2xl border border-rose-200 shadow-sm max-w-xs mx-auto">
+        <p id="reset-confirm-text" class="text-xs text-rose-900 font-medium mb-2">¿Seguro que quieres borrar el progreso guardado?</p>
+        <div class="flex justify-center gap-2">
+          <button id="reset-confirm-yes" onclick="confirmResetProgress()" class="px-3 py-1 bg-rose-600 text-white text-xs font-semibold rounded-lg hover:bg-rose-700">Sí, reiniciar</button>
+          <button id="reset-confirm-no" onclick="cancelResetProgress()" class="px-3 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded-lg hover:bg-rose-200">Cancelar</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 2.5: INTRODUCCIÓN Y EXPLICACIÓN DETALLADA DEL QUIZ           -->
+  <!-- ===================================================================== -->
+  <section id="screen-intro" class="hidden w-full max-w-lg bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-rose-100 overflow-hidden fade-in">
+    <!-- Barra superior -->
+    <div class="bg-rose-50/80 px-6 py-4 border-b border-rose-100 flex items-center justify-between">
+      <button onclick="goToMenu()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-rose-100/60 transition">
+        <span>←</span> <span id="intro-back-label">Misiones</span>
+      </button>
+      <span id="intro-badge" class="text-xs font-bold text-rose-800 bg-white px-3 py-1 rounded-full shadow-sm border border-rose-100">
+        Antes de empezar ✨
+      </span>
+    </div>
+
+    <div class="p-6 sm:p-8 space-y-5">
+      <!-- Imagen opcional de bienvenida al quiz -->
+      <div id="intro-image-wrapper" class="hidden rounded-2xl overflow-hidden border border-rose-100 shadow-sm bg-rose-50">
+        <img id="intro-image" src="" alt="Bienvenida" class="w-full h-48 sm:h-52 object-cover" />
+      </div>
+
+      <div>
+        <h2 id="intro-title" class="font-serif-romantic text-2xl sm:text-3xl font-bold text-rose-950 mb-3 leading-snug">
+          ¡Bienvenida a tu misión de aniversario!
+        </h2>
+
+        <!-- Espacio amplio para tu explicación detallada (respeta saltos de línea) -->
+        <div class="bg-rose-50/70 rounded-2xl p-5 border border-rose-100 text-rose-900">
+          <p id="intro-description" class="text-sm sm:text-base leading-relaxed whitespace-pre-line">
+            <!-- Se rellena automáticamente desde CONFIG.intro.description -->
+          </p>
+        </div>
+      </div>
+
+      <!-- Botón para iniciar o continuar las preguntas -->
+      <button
+        id="intro-start-btn"
+        onclick="proceedFromIntro()"
+        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition active:scale-[0.99]"
+      >
+        ¡Estoy lista, empezar ahora! ❤️
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 3: QUIZ INTERACTIVO DE LA MISIÓN                             -->
+  <!-- ===================================================================== -->
+  <section id="screen-quiz" class="hidden w-full max-w-lg bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-rose-100 overflow-hidden fade-in">
+    <!-- Barra superior del Quiz -->
+    <div class="bg-rose-50/80 px-6 py-4 border-b border-rose-100 flex items-center justify-between">
+      <button onclick="goToMenu()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-rose-100/60 transition">
+        <span>←</span> <span id="quiz-back-label">Misiones</span>
+      </button>
+      <span id="quiz-progress-label" class="text-xs font-bold text-rose-800 bg-white px-3 py-1 rounded-full shadow-sm border border-rose-100">
+        Pregunta 1 de 10
+      </span>
+    </div>
+
+    <!-- Barra de progreso visual del Quiz -->
+    <div class="w-full bg-rose-100 h-1.5">
+      <div id="quiz-progress-bar" class="bg-gradient-to-r from-rose-400 to-pink-500 h-full transition-all duration-500" style="width: 25%"></div>
+    </div>
+
+    <!-- Contenido de la pregunta -->
+    <div class="p-6 sm:p-8">
+      <!-- Contenedor opcional de imagen de la pregunta -->
+      <div id="quiz-image-wrapper" class="hidden mb-5 rounded-2xl overflow-hidden border border-rose-100 shadow-sm bg-rose-50">
+        <img id="quiz-image" src="" alt="Recuerdo" class="w-full h-48 sm:h-56 object-cover" />
+      </div>
+
+      <!-- Texto de la pregunta -->
+      <h2 id="quiz-question-text" class="font-serif-romantic text-xl sm:text-2xl font-bold text-rose-950 mb-6 leading-snug">
+        Cargando pregunta...
+      </h2>
+
+      <!-- Opciones de respuesta (para preguntas tipo "choice") -->
+      <div id="quiz-options-container" class="space-y-3">
+        <!-- Botones generados dinámicamente -->
+      </div>
+
+      <!-- Campo de texto libre (para preguntas tipo "text") -->
+      <form id="quiz-text-form" onsubmit="handleTextSubmit(event)" class="hidden space-y-3">
+        <textarea
+          id="quiz-text-input"
+          rows="3"
+          placeholder="Escribe tu respuesta aquí, mi amor..."
+          class="w-full p-4 rounded-2xl border-2 border-rose-200 bg-rose-50/30 focus:bg-white focus:border-rose-400 focus:outline-none text-rose-950 text-sm sm:text-base transition resize-none"
+        ></textarea>
+        <button
+          id="quiz-text-submit-btn"
+          type="submit"
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition active:scale-[0.99]"
+        >
+          Enviar respuesta 💌
+        </button>
+      </form>
+
+      <!-- Mapa interactivo OpenStreetMap (para preguntas tipo "map") -->
+      <div id="quiz-map-container" class="hidden space-y-3">
+        <p id="quiz-map-hint" class="text-xs text-rose-700 bg-rose-50/80 px-3.5 py-2 rounded-xl border border-rose-100 text-center font-medium">
+          👆 Toca en el mapa para marcar el lugar exacto con un corazón
+        </p>
+        <div id="quiz-leaflet-map" class="w-full h-64 sm:h-72 rounded-2xl border-2 border-rose-200 shadow-inner z-10 overflow-hidden"></div>
+        <button
+          id="quiz-map-submit-btn"
+          type="button"
+          onclick="handleMapSubmit()"
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition active:scale-[0.99]"
+        >
+          Confirmar ubicación 📍
+        </button>
+      </div>
+
+      <!-- Rompecabezas de foto interactivo (para retos tipo "puzzle") -->
+      <div id="quiz-puzzle-container" class="hidden space-y-4">
+        <p id="quiz-puzzle-hint" class="text-xs text-rose-700 bg-rose-50/80 px-3.5 py-2 rounded-xl border border-rose-100 text-center font-medium">
+          🧩 Toca dos piezas para intercambiarlas y reconstruir nuestra foto
+        </p>
+        <div id="quiz-puzzle-board" class="grid grid-cols-8 gap-[2px] w-full max-w-[380px] sm:max-w-[440px] aspect-[4/3] mx-auto p-1.5 bg-gradient-to-br from-rose-200 to-amber-100 rounded-2xl border-2 border-rose-300/80 shadow-lg">
+          <!-- Piezas generadas dinámicamente -->
+        </div>
+        <div class="flex justify-center">
+          <button
+            id="quiz-puzzle-shuffle-btn"
+            type="button"
+            onclick="shuffleCurrentPuzzle()"
+            class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition"
+          >
+            🔀 Mezclar piezas de nuevo
+          </button>
+        </div>
+      </div>
+
+      <!-- Juego de Memoria / Parejas (para retos tipo "memory") -->
+      <div id="quiz-memory-container" class="hidden space-y-4">
+        <p id="quiz-memory-hint" class="text-xs text-rose-700 bg-rose-50/80 px-3.5 py-2 rounded-xl border border-rose-100 text-center font-medium">
+          🃏 Encuentra todas las parejas navideñas para desbloquear el siguiente paso
+        </p>
+        <div id="quiz-memory-board" class="grid grid-cols-4 gap-2.5 w-full max-w-[320px] mx-auto">
+          <!-- Cartas generadas dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Mensaje de retroalimentación (Acierto o Error amigable) -->
+      <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl text-sm font-medium text-center transition-all">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 4: RECOMPENSA FINAL Y UBICACIÓN DEL REGALO                   -->
+  <!-- ===================================================================== -->
+  <section id="screen-reward" class="hidden w-full max-w-lg bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-amber-200/80 overflow-hidden fade-in">
+    <!-- Cabecera festiva -->
+    <div class="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 p-6 text-center text-white relative">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm mb-3 text-3xl shadow-md">
+        🎁
+      </div>
+      <p id="reward-completed-badge" class="text-xs font-bold uppercase tracking-widest text-amber-100 mb-1">¡Misión Completada!</p>
+      <h2 id="reward-title" class="font-serif-romantic text-2xl sm:text-3xl font-bold">
+        ¡Feliz Aniversario, Mi Amor!
+      </h2>
+    </div>
+
+    <div class="p-6 sm:p-8 space-y-6">
+      <!-- Imagen conmemorativa final -->
+      <div id="reward-image-wrapper" class="rounded-2xl overflow-hidden border border-rose-100 shadow-md">
+        <img id="reward-image" src="" alt="Nosotros" class="w-full h-52 object-cover" />
+      </div>
+
+      <!-- Carta / Dedicatoria romántica -->
+      <div class="bg-rose-50/70 rounded-2xl p-5 border border-rose-100 text-rose-900">
+        <p id="reward-message" class="text-sm sm:text-base leading-relaxed whitespace-pre-line italic">
+          <!-- Mensaje personalizado desde CONFIG -->
+        </p>
+      </div>
+
+      <!-- Recuerdo de las respuestas que ella escribió en las preguntas abiertas -->
+      <div id="reward-saved-notes-wrapper" class="hidden bg-white rounded-2xl p-5 border border-rose-200/80 shadow-sm space-y-3">
+        <div class="flex items-center gap-2 text-rose-700 font-bold text-xs uppercase tracking-wider">
+          <span>✍️</span>
+          <span id="reward-saved-notes-title">Tus palabras guardadas</span>
+        </div>
+        <div id="reward-saved-notes-list" class="space-y-3 text-sm text-rose-950">
+          <!-- Se rellena automáticamente si hubo preguntas de texto -->
+        </div>
+      </div>
+
+      <!-- Tarjeta de Ubicación Secreta del Regalo -->
+      <div class="bg-gradient-to-br from-amber-50 to-rose-50 rounded-2xl p-5 border-2 border-dashed border-amber-300 shadow-inner">
+        <div class="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider mb-2">
+          <span>📍</span>
+          <span id="reward-location-badge">Ubicación Secreta de tu Regalo</span>
+        </div>
+        
+        <h3 id="reward-location-name" class="font-serif-romantic text-xl font-bold text-rose-950 mb-1">
+          [Nombre del lugar o habitación]
+        </h3>
+        
+        <p id="reward-location-details" class="text-sm text-rose-800 mb-4 leading-relaxed">
+          [Instrucciones exactas o pista final para encontrarlo]
+        </p>
+
+        <!-- Caja especial para código de tarjeta de regalo (DM drogerie, etc.) -->
+        <div id="reward-code-wrapper" class="hidden mb-4 p-4 rounded-xl bg-white border-2 border-rose-200 text-center shadow-sm">
+          <p id="reward-code-label" class="text-[11px] font-bold uppercase tracking-wider text-rose-500 mb-1">Tu código de regalo</p>
+          <p id="reward-code-value" class="font-mono text-lg sm:text-xl font-bold tracking-widest text-rose-950 select-all">XXXX-XXXX-XXXX</p>
+        </div>
+
+        <!-- Botón opcional para abrir Google Maps o copiar coordenadas / código -->
+        <div class="flex flex-wrap gap-2">
+          <a id="reward-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 text-center bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl shadow transition">
+            🗺️ Abrir en Google Maps
+          </a>
+          <button id="reward-copy-btn" onclick="copyLocationText()" class="flex-1 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm transition">
+            📋 Copiar pista
+          </button>
+        </div>
+        <p id="copy-confirmation" class="hidden text-xs text-emerald-600 font-semibold text-center mt-2">
+          ¡Ubicación copiada al portapapeles! ✨
+        </p>
+      </div>
+
+      <!-- Botón para volver al menú principal -->
+      <div class="text-center pt-2">
+        <button id="reward-back-menu-btn" onclick="goToMenu()" class="text-xs font-semibold text-rose-500 hover:text-rose-700 underline underline-offset-4">
+          Volver al diario de misiones
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ⚙️ CONFIGURACIÓN PRINCIPAL (ESPAÑOL "es" Y CHECO "cs")                -->
+  <!-- ===================================================================== -->
+  <script>
+    const CONFIG = {
+      // Clave única para guardar el progreso en el navegador (ideal para GitHub Pages)
+      storageKey: "nuestras_aventuras_aniversario_v1",
+
+      // Idioma inicial por defecto ("es" para Español, "cs" para Checo)
+      defaultLanguage: "es",
+
+      // Duración de la pantalla de carga inicial ("fake loading")
+      loadingDurationMs: 3600,
+
+      // ===================================================================
+      // TRADUCCIONES: ESPAÑOL ("es") Y CHECO ("cs")
+      // ===================================================================
+      translations: {
+        // -----------------------------------------------------------------
+        // 🇪🇸 VERSIÓN EN ESPAÑOL
+        // -----------------------------------------------------------------
+        es: {
+          pageTitle: "Nuestras Aventuras ❤️",
+          loadingTitle: "Preparando nuestra historia...",
+          loadingMessages: [
+            "Cargando nuestros mejores recuerdos...",
+            "Calibrando niveles de amor al 100%...",
+            "Escondiendo pistas secretas...",
+            "¡Todo listo para ti, mi amor! ❤️"
+          ],
+          ui: {
+            menuBadge: "Diario de Aventuras ✨",
+            footerText: "Hecho con todo mi amor ❤️ • Más misiones próximamente",
+            resetBtn: "Reiniciar progreso guardado",
+            resetConfirmText: "¿Seguro que quieres borrar el progreso guardado?",
+            resetConfirmYes: "Sí, reiniciar",
+            resetConfirmNo: "Cancelar",
+            backToMissions: "Misiones",
+            completedBadge: "✅ Misión Completada",
+            viewGiftBtn: "🎁 Ver ubicación del regalo",
+            playAgainBtn: "🔄 Jugar de nuevo",
+            continueStatus: (current, total) => `⏳ Continuar (Pregunta ${current} de ${total})`,
+            startStatus: "✨ Toca para leer las instrucciones y comenzar",
+            questionsCount: (total) => `${total} preguntas`,
+            questionProgress: (current, total) => `Pregunta ${current} de ${total}`,
+            submitAnswerBtn: "Enviar respuesta 💌",
+            emptyTextError: "Escribe tu respuesta primero, mi amor. 💕",
+            mapHint: "👆 Toca en el mapa para marcar el lugar exacto",
+            mapSubmitBtn: "Confirmar ubicación 📍",
+            mapNoPinError: "Primero toca en el mapa para poner el pin, mi amor. 📍",
+            mapTooFarHint: (meters) => `¡Casi! Estás a unos ${meters} metros del lugar exacto... ¡acércate un poquito más! 😘`,
+            missionCompletedBanner: "¡Misión Completada!",
+            savedNotesTitle: "Tus palabras guardadas",
+            secretLocationBadge: "Ubicación Secreta de tu Regalo",
+            giftCodeBadge: "Tu Tarjeta de Regalo 🎄",
+            giftCodeLabel: "Código de tu tarjeta (DM drogerie)",
+            copyCodeBtn: "📋 Copiar código",
+            copiedCodeConfirm: "¡Código copiado al portapapeles! ✨",
+            puzzleHint: "🧩 Toca dos piezas para intercambiarlas y reconstruir nuestra foto",
+            puzzleShuffleBtn: "🔀 Mezclar piezas",
+            memoryHint: "🃏 Encuentra todas las parejas para continuar",
+            openMapsBtn: "🗺️ Abrir en Google Maps",
+            copyClueBtn: "📋 Copiar pista",
+            copiedConfirm: "¡Ubicación copiada al portapapeles! ✨",
+            backToJournalBtn: "Volver al diario de misiones"
+          },
+          menuTitle: "Nuestras Aventuras ❤️",
+          menuSubtitle: "Elige una misión para descubrir tu sorpresa especial.",
+          intro: {
+            badge: "Instrucciones de la Misión ✨",
+            title: "¡Hola mi amor! Antes de empezar...",
+            image: "fotos/Pregunta4.jpeg",
+            description: "He preparado este pequeño juego con mucho cariño por nuestro aniversario.\n\n• Será un pequeño quiz de 10 preguntas que probará tu conocimiento sobre nuestra relación y sobre nosotros.\n• En algunas tendrás que elegir la opción correcta y en otras escribir con tus propias palabras o cumplir una tarea especial.\n• Tus respuestas se guardarán automáticamente, así que tómate tu tiempo.\n\n Obviamente después de cumplir todo esto te espera una recompensa que te he preparado. Al cumplir la última pregunta descubrirás la ubicación exacta de tu regalito! 🎁❤️ \n\n Mucha suerte! 🤗",
+            startButtonText: "¡Entendido, empezar el quiz! 💖",
+            continueButtonText: "¡Continuar donde lo dejé! 💖"
+          },
+          quests: [
+            {
+              id: "aniversario-1",
+              badge: "Misión #1 • Disponible",
+              title: "Nuestro Segundo Aniversario",
+              description: "Demuestra cuánto recuerdas de nuestra historia y desbloquea la ubicación de tu regalo.",
+              image: "fotos/portada.jpeg",
+              locked: false
+            },
+            {
+              id: "navidad-2026",
+              badge: "Misión #2 • Especial Navidad 🎄",
+              title: "Nuestra Navidad",
+              description: "Minijuegos y rompecabezas divertidos para abrir tu regalito de Navidad a distancia.",
+              image: "https://placehold.co/600x300/dcfce7/166534?text=Especial+de+Navidad+%F0%9F%8E%84%E2%9C%A8",
+              locked: false,
+              intro: {
+                badge: "Especial de Navidad 🎄",
+                title: "¡Feliz Navidad, mi amor! ✨",
+                image: "https://placehold.co/600x320/fee2e2/991b1b?text=Feliz+Navidad+Mi+Amor+%F0%9F%8E%84",
+                description: "Aunque esta Navidad nos toque celebrarla un poquito lejos, quería estar contigo con esta sorpresa.\n\n• Esta vez no es un examen de memoria: son minijuegos y rompecabezas para divertirte.\n• Cuando termines, se desbloqueará tu código de regalo especial de DM drogerie. 🎁\n\n¡A jugar y disfrutar!",
+                startButtonText: "¡Abrir mi sorpresa de Navidad! 🎄",
+                continueButtonText: "¡Continuar jugando! 🎄"
+              },
+              questions: [
+                {
+                  type: "puzzle",
+                  question: "Reto 1: ¡Reconstruye nuestra foto! Toca dos piezas para cambiarlas de lugar.",
+                  image: "fotos/portada.jpeg",
+                  successMessage: "¡Qué rápido! Me encanta esa foto nuestra. 🧩❤️"
+                },
+                {
+                  type: "memory",
+                  question: "Reto 2: Encuentra todas las parejas navideñas.",
+                  emojis: ["🎄", "🎁", "❤️", "✨", "⛄", "🍪"],
+                  successMessage: "¡Memoria perfecta! Ya casi llegas a tu regalo. 🎄✨"
+                },
+                {
+                  type: "text",
+                  question: "Último paso: Escribe qué es lo primero que haremos cuando estemos juntos de nuevo. ❤️",
+                  image: "",
+                  placeholder: "Escribe tu plan aquí...",
+                  anyAnswerValid: true,
+                  successMessage: "¡Me encanta! ¡Feliz Navidad, mi amor, aquí tienes tu regalito! 🎁🎄",
+                  errorMessage: "Escribe aunque sea unas palabritas para abrir tu regalo. 💕"
+                }
+              ],
+              reward: {
+                title: "¡Feliz Navidad, Mi Amor! 🎄",
+                image: "https://placehold.co/600x350/dcfce7/166534?text=Feliz+Navidad+%F0%9F%8E%84%E2%9D%A4%EF%B8%8F",
+                message: "Espero que te haya divertido esta pequeña sorpresa.\n\nAquí tienes una tarjeta regalo de DM drogerie para que te des un capricho muy merecido. ¡Te quiero muchísimo!",
+                locationName: "Tarjeta Regalo DM drogerie",
+                locationDetails: "Copia el código de abajo y úsalo en la app, la web o en tienda DM.",
+                giftCode: "DM-XXXX-XXXX-XXXX",
+                googleMapsUrl: ""
+              }
+            },
+            {
+              id: "viaje-secreto",
+              badge: "Misión #3 • Bloqueado",
+              title: "Escapada Sorpresa",
+              description: "Un destino misterioso espera por nosotros...",
+              image: "",
+              locked: true
+            }
+          ],
+          questions: [
+            {
+              type: "choice",
+              question: "Primera pregunta: Dónde salimos para nuestra primera cita?",
+              image: "fotos/pregunta1.JPG",
+              options: [
+                "McDonald's en Bravantice. ",
+                "Café Coolna en Bílovec. ",
+                "No hemos salido. Lo pasabamos en casa. ",
+                "Hemos dado un paseo corto alrededor de Studénka. "
+              ],
+              correctIndex: 0,
+              successMessage: "¡Exacto! Nunca voy a olvidar ese día tan mágico. 🥰",
+              errorMessage: "¡Casi! Piénsalo un poquito más, mi amor... ¡tú sabes! 😘"
+            },
+            {
+              type: "text",
+              question: "Segunda pregunta: Cuál palabra de amor/apodo usabamos como la primera cuando estábamos empezando a salir? ",
+              image: "fotos/Pregunta2.jpeg",
+              placeholder: "Escribe aquí nuestra palabra...",
+              anyAnswerValid: false,
+              acceptedAnswers: [
+                "mimi",
+                "Mimi"
+              ],
+              successMessage: "¡Siii, lo acertaste a la perfección! ❤️",
+              errorMessage: "Mmm, esa no es la palabra exacta... ¡intenta escribirla otra vez, mi amor! 😘"
+            },
+            {
+              type: "map",
+              question: "[PREGUNTA 3 (Mapa interactivo): Ej. Marca en el mapa dónde nos dimos nuestro primer beso ❤️]",
+              image: "",
+              // Coordenadas donde aparece centrado el mapa al abrirse (zona de Hranice)
+              centerLat: 49.5485,
+              centerLng: 17.7420,
+              initialZoom: 14,
+              // Coordenadas EXACTAS de vuestro primer beso
+              targetLat: 49.549802,
+              targetLng: 17.745055,
+              // Margen de acierto en metros (120 metros a la redonda)
+              radiusMeters: 120,
+              successMessage: "¡Exacto! Ahí mismo empezó nuestra magia. 💋✨",
+              errorMessage: "¡Casi! Revisa bien el mapa e inténtalo de nuevo, mi amor. 😘"
+            },
+            {
+              type: "text",
+              question: "Cuarta pregunta: Escribe cada palabra que te cruza la mente relacionada con como nos llamamos cariñosamente. ",
+              image: "fotos/Pregunta4",
+              placeholder: "Escribe todo lo que quieras aquí...",
+              anyAnswerValid: true,
+              successMessage: "¡Qué hermoso! Guardaré estas palabras en mi corazón (y en esta app). 🎉🎁",
+              errorMessage: "Por favor escribe aunque sea unas palabritas antes de continuar. 💕"
+            },
+            {
+              type: "choice",
+              question: "Quinta pregunta: Cuál es la comida que hemos pedido más veces juntos",
+              image: "fotos/Pregunta5.jpeg",
+              options: [
+                "Sushi",
+                "Quesadilla/tacos",
+                "Pho bo/ramen",
+                "Pasta"
+              ],
+              correctIndex: 1,
+              successMessage: "¡Siii! Ya hasta me dio hambre de pensarlo. 😋❤️",
+              errorMessage: "¡Uy, casi! Piensa en lo que siempre pedimos cuando tenemos antojo. 😉"
+            },
+            {
+              type: "text",
+              question: "Sexta pregunta: Como se llama la canción neerlandésa y también su autor que se ha puesto excepcionalmente popular entre nosotros hasta un punto que incluso la has puesto en tu May dump en Instagram?",
+              image: "",
+              placeholder: "Escribe el nombre aquí...",
+              anyAnswerValid: false,
+              acceptedAnswers: [
+                "Joost Klein - Europapa",
+                "Joost - Europapa",
+                "Europapa",
+                "europapa",
+                "joost klein - europapa",
+                "Joost Klein Europapa",
+                "joost klein europapa",
+                "joost - europapa",
+                "Joost Europapa",
+                "Joost europapa"
+              ],
+              successMessage: "¡Esa misma! Siempre me recuerda a ti cuando suena. 🎶💕",
+              errorMessage: "Mmm, prueba escribiendo solo el nombre principal de la canción o artista. 😘"
+            },
+            {
+              type: "choice",
+              question: "Séptima pregunta: Desde cuando te amo? 💗",
+              image: "fotos/Pregunta7.jpeg",
+              options: [
+                "Desde el otoňo de 2024 (cuando regresé de Bulgaria por primera vez). ",
+                "Desde cuando hemos empezado a enviarnos un montón de Snaps (primavera de 2024). ",
+                "Desde que apareciste en una falda blanca muz sexy en uno de tus Snaps que me has enviado. ",
+                "Desde el momento que nos hemos visto por primera vez en 2024. "
+              ],
+              correctIndex: 3,
+              successMessage: "¡Exactamente! De verdad un amor a primera vista. 💗",
+              errorMessage: "¡Casi! Intenta elegir algo que se encuentra aún más atrás en el tiempo. 🤗💗"
+            },
+            {
+              type: "text",
+              question: "¿Si pudieras describir nuestra relación en tres palabras, ¿cuáles serían?",
+              image: "fotos/pregunta8.jpeg",
+              placeholder: "Escribe tus tres palabras aquí...",
+              anyAnswerValid: true,
+              successMessage: "¡Me encanta cómo lo defines! Qué bonito leerte. 🥰",
+              errorMessage: "Escribe aunque sea unas palabritas antes de seguir, mi amor. 💕"
+            },
+            {
+              type: "choice",
+              question: "¿Qué es lo primero que noté de ti cuando nos conocimos?",
+              image: "fotos/Pregunta9.jpeg",
+              options: [
+                "Tu carita super dulce🥹",
+                "Tu voz cariñoso🤗",
+                "Tu sonrisa hermosa e inolvidable😍",
+                "Tus bromas y alegría☺️"
+              ],
+              correctIndex: 0,
+              successMessage: "¡Totalmente! Me dejaste enamorado desde el primer segundo. 😍",
+              errorMessage: "¡Casi! Pista: es algo que me ilumina todos los días. ✨"
+            },
+            {
+              type: "text",
+              question: "Escribe un deseo o plan que quieras que cumplamos juntos este nuevo año ❤️]",
+              image: "fotos/Pregunta10.jpeg",
+              placeholder: "Escribe tu deseo aquí para desbloquear tu regalo...",
+              anyAnswerValid: true,
+              successMessage: "¡Prometido que haremos todo lo posible por cumplirlo! ¡Ahora sí, mira tu regalo! 🎁🎉",
+              errorMessage: "Escribe tu deseo primero para abrir la última puerta, mi amor. 💕"
+            }
+          ],
+          reward: {
+            title: "¡Feliz Aniversario, Mi Amor!",
+            image: "fotos/final.jpeg",
+            message: "Gracias por cada risa, cada abrazo y cada momento increíble a tu lado.\n\nEste pequeño juego es solo una muestra de cuánto me importas. ¡Te amo muchísimo y espero que te encante tu regalo!💗💗",
+            locationName: "El regalito que te preparé se encuentra encima de tu armario",
+            locationDetails: "Pro tip: toma tu silla para accederlo. ",
+            googleMapsUrl: ""
+          }
+        },
+
+        // -----------------------------------------------------------------
+        // 🇨🇿 VERSIÓN EN CHECO (LISTA PARA QUE PONGAS TU TRADUCCIÓN)
+        // -----------------------------------------------------------------
+        cs: {
+          pageTitle: "Naše Dobrodružství ❤️",
+          loadingTitle: "Připravuji náš příběh...",
+          loadingMessages: [
+            "Načítám naše nejkrásnější vzpomínky...",
+            "Kalibruji úroveň lásky na 100 %...",
+            "Schovávám tajné nápovědy...",
+            "Vše je připraveno pro tebe, lásko! ❤️"
+          ],
+          ui: {
+            menuBadge: "Deník Dobrodružství ✨",
+            footerText: "Vytvořeno s celou mou láskou ❤️ • Další mise již brzy",
+            resetBtn: "Resetovat uložený postup",
+            resetConfirmText: "Opravdu chceš smazat uložený postup?",
+            resetConfirmYes: "Ano, resetovat",
+            resetConfirmNo: "Zrušit",
+            backToMissions: "Mise",
+            completedBadge: "✅ Mise Splněna",
+            viewGiftBtn: "🎁 Zobrazit polohu dárku",
+            playAgainBtn: "🔄 Hrát znovu",
+            continueStatus: (current, total) => `⏳ Pokračovat (Otázka ${current} z ${total})`,
+            startStatus: "✨ Klepni pro přečtení instrukcí a začátek",
+            questionsCount: (total) => `${total} otázek`,
+            questionProgress: (current, total) => `Otázka ${current} z ${total}`,
+            submitAnswerBtn: "Odeslat odpověď 💌",
+            emptyTextError: "Napiš nejdříve svou odpověď, lásko. 💕",
+            mapHint: "👆 Klepni na mapu a označ přesné místo",
+            mapSubmitBtn: "Potvrdit polohu 📍",
+            mapNoPinError: "Nejdříve klepni na mapu a umísti špendlík, lásko. 📍",
+            mapTooFarHint: (meters) => `Skoro! Jsi asi ${meters} metrů od přesného místa... zkus to ještě kousek blíž! 😘`,
+            missionCompletedBanner: "Mise Splněna!",
+            savedNotesTitle: "Tvá uložená slova",
+            secretLocationBadge: "Tajná Poloha Tvého Dárku",
+            giftCodeBadge: "Tvůj Dárkový Poukaz 🎄",
+            giftCodeLabel: "Kód dárkové karty (dm drogerie)",
+            copyCodeBtn: "📋 Zkopírovat kód",
+            copiedCodeConfirm: "Kód zkopírován do schránky! ✨",
+            puzzleHint: "🧩 Klepni na dva dílky pro jejich prohození a slož naši fotku",
+            puzzleShuffleBtn: "🔀 Zamíchat dílky",
+            memoryHint: "🃏 Najdi všechny vánoční dvojice",
+            openMapsBtn: "🗺️ Otevřít v Google Mapách",
+            copyClueBtn: "📋 Zkopírovat nápovědu",
+            copiedConfirm: "Poloha zkopírována do schránky! ✨",
+            backToJournalBtn: "Zpět do deníku misí"
+          },
+          menuTitle: "Naše Dobrodružství ❤️",
+          menuSubtitle: "Vyber si misi a objev své speciální překvapení.",
+          intro: {
+            badge: "Instrukce k Misi ✨",
+            title: "Ahoj lásko! Než začneme...",
+            image: "fotos/Pregunta4.jpeg",
+            description: "Připravil jsem pro tebe menší kvíz o nás.\n\n• Bude tě čekat 10 otázek, které ověří tvé znalosti o našem vztahu a o nás.\n• V některých budeš vybírat z několika možností, některé otázky budou otevřené a čeká tě i speciální úkol.\n• Nikam nespěchej a neboj. Tvé odpovědi jsou ukládané automaticky. \n\n Samozřejmě tvá aktivita bude odměněna menším dárkem, který jsem si pro tebe připravil. Se splněním posledního úkolu se dozvíš, kde ho hledat! 🎁❤️ \n\nPřeji hodně štěstí! 🤗",
+            startButtonText: "Rozumím, spustit kvíz! 💖",
+            continueButtonText: "Pokračovat tam, kde jsem skončila! 💖"
+          },
+          quests: [
+            {
+              id: "aniversario-1",
+              badge: "Mise #1 • Dostupná",
+              title: "Naše Druhé Výročí",
+              description: "Ukaž, kolik si toho pamatuješ z našeho příběhu, a odemkni polohu svého dárku.",
+              image: "fotos/portada.jpeg",
+              locked: false
+            },
+            {
+              id: "navidad-2026",
+              badge: "Mise #2 • Vánoční speciál 🎄",
+              title: "Naše Vánoce",
+              description: "Zábavné minihry a skládačky k odemčení tvého vánočního dárku.",
+              image: "https://placehold.co/600x300/dcfce7/166534?text=Vanoce+Spec%C3%AD%C3%A1l+%F0%9F%8E%84%E2%9C%A8",
+              locked: false,
+              intro: {
+                badge: "Vánoční speciál 🎄",
+                title: "Veselé Vánoce, lásko! ✨",
+                image: "https://placehold.co/600x320/fee2e2/991b1b?text=Vesele+Vanoce+Lasko+%F0%9F%8E%84",
+                description: "I když letošní Vánoce nemůžeme slavit spolu, připravil jsem pro tebe tohle malé překvapení.\n\n• Tentokrát tě nečeká test paměti, ale zábavné minihry a puzzle.\n• Na konci na tebe čeká kód dárkové karty do dm drogerie! 🎁",
+                startButtonText: "Otevřít vánoční překvapení! 🎄",
+                continueButtonText: "Pokračovat ve hře! 🎄"
+              },
+              questions: [
+                {
+                  type: "puzzle",
+                  question: "Úkol 1: Slož naši fotku! Klepni na dva dílky pro jejich prohození.",
+                  image: "fotos/portada.jpeg",
+                  successMessage: "Skvěle! Miluju tuhle naši fotku. 🧩❤️"
+                },
+                {
+                  type: "memory",
+                  question: "Úkol 2: Najdi všechny vánoční dvojice.",
+                  emojis: ["🎄", "🎁", "❤️", "✨", "⛄", "🍪"],
+                  successMessage: "Skvělá paměť! Už jsi skoro u dárku. 🎄✨"
+                },
+                {
+                  type: "text",
+                  question: "Poslední krok: Napiš, co uděláme jako první, až budeme zase spolu. ❤️",
+                  image: "",
+                  placeholder: "Napiš sem svůj plán...",
+                  anyAnswerValid: true,
+                  successMessage: "To je krásné! Veselé Vánoce, lásko, tady máš svůj dárek! 🎁🎄",
+                  errorMessage: "Napiš prosím alespoň pár slov. 💕"
+                }
+              ],
+              reward: {
+                title: "Veselé Vánoce, Lásko! 🎄",
+                image: "https://placehold.co/600x350/dcfce7/166534?text=Vesele+Vanoce+%F0%9F%8E%84%E2%9D%A4%EF%B8%8F",
+                message: "Doufám, že sis tohle malé překvapení užila.\n\nTady máš dárkovou kartu do dm drogerie, ať si uděláš radost. Moc tě miluju!",
+                locationName: "Dárková karta dm drogerie",
+                locationDetails: "Zkopíruj kód níže a použij ho v aplikaci, na e-shopu nebo na prodejně dm.",
+                giftCode: "DM-XXXX-XXXX-XXXX",
+                googleMapsUrl: ""
+              }
+            },
+            {
+              id: "viaje-secreto",
+              badge: "Mise #3 • Zamčeno",
+              title: "Tajný Výlet",
+              description: "Čeká na nás tajemná destinace...",
+              image: "",
+              locked: true
+            }
+          ],
+          questions: [
+            {
+              type: "choice",
+              question: "První otázka: Kde jsme měli naše první rande?",
+              image: "fotos/pregunta1.JPG",
+              options: [
+                "V McDonald's v Bravantice. ",
+                "V kavárně Coolna v Bílovci. ",
+                "Nikam jsme nešli. Měli jsme rande doma.",
+                "Šli jsme na krátkou procházku kolem Studénky. "
+              ],
+              correctIndex: 0,
+              successMessage: "Přesně tak! 🥰",
+              errorMessage: "Skoro! Zkus to ještě jednou, lásko. 😘"
+            },
+            {
+              type: "text",
+              question: "Druhá otázka: Jaké oslovení toho druhého jsme používali jako první, když jsme spolu začínali chodit?",
+              image: "fotos/Pregunta2.jpeg",
+              placeholder: "Napiš odpověď sem...",
+              anyAnswerValid: false,
+              acceptedAnswers: [
+                "mimi",
+                "Mimi"
+              ],
+              successMessage: "Anooo, trefila jsi to přesně! ❤️",
+              errorMessage: "To není přesně ono... zkus to napsat znovu, lásko! 😘"
+            },
+            {
+              type: "map",
+              question: "[OTÁZKA 3 (Interaktivní mapa): Označ na mapě, kde jsme si dali první pusu ❤️]",
+              image: "",
+              centerLat: 49.5485,
+              centerLng: 17.7420,
+              initialZoom: 14,
+              targetLat: 49.549802,
+              targetLng: 17.745055,
+              radiusMeters: 120,
+              successMessage: "Přesně tam! Tady začalo naše kouzlo. 💋✨",
+              errorMessage: "Skoro! Podívej se na mapu ještě jednou, lásko. 😘"
+            },
+            {
+              type: "text",
+              question: "Čtvrtá otázka: Napiš všechna slova, která používámě jako přeždívky, která tě napadnou. ",
+              image: "fotos/Pregunta4",
+              placeholder: "Napiš sem cokoli chceš...",
+              anyAnswerValid: true,
+              successMessage: "To je krásné! Uložím si tato slova. 🎉🎁",
+              errorMessage: "Napiš prosím alespoň pár slov. 💕"
+            },
+            {
+              type: "choice",
+              question: "Pátá otázka: Jaké jídlo jsme si společně nejčastěji objednávali?",
+              image: "fotos/Pregunta5.jpeg",
+              options: [
+                "Sushi",
+                "Pho bo/ramen",
+                "Quesadilla/tacos",
+                "Těstoviny"
+              ],
+              correctIndex: 2,
+              successMessage: "Ano! 😋❤️",
+              errorMessage: "Skoro! 😉"
+            },
+            {
+              type: "text",
+              question: "Šestá otázka: Jak se jmenuje nizozemská skladba a její autor, která se mezi námi stala velice populární a to až natolik, že jsi ji použila na svůj May dump na Instagramu? ",
+              image: "",
+              placeholder: "Napiš název sem...",
+              anyAnswerValid: false,
+              acceptedAnswers: [
+                "Joost Klein - Europapa",
+                "Joost - Europapa",
+                "Europapa",
+                "europapa",
+                "joost klein - europapa",
+                "Joost Klein Europapa",
+                "joost klein europapa",
+                "joost - europapa",
+                "Joost Europapa",
+                "Joost europapa"
+              ],
+              successMessage: "Přesně ta! 🎶💕",
+              errorMessage: "Zkus to napsat trochu jinak, lásko. 😘"
+            },
+            {
+              type: "choice",
+              question: "Sedmá otázka: Od kdy tě miluju? ",
+              image: "fotos/pregunta7.jpeg",
+              options: [
+                "Od podzimu 2024 (když jsem se poprvé vrátil z Bulharska). ",
+                "Od chvíle, kdy jsme si začali posílat Snapy (jaro roku 2024). ",
+                "Do doby, kdy jsi se na jednom z tvých Snapů objevila s velice svůdnými bílými šaty. ",
+                "Od momentu, kdy jsme se poprvé potkali (jaro 2024).  "
+              ],
+              correctIndex: 3,
+              successMessage: "Skvělé! Byla to opravdu láska na první pohled. 💗🤗",
+              errorMessage: "Skoro! Zkus něco ještě dřívějšího. 💗🤗"
+            },
+            {
+              type: "text",
+              question: "Kdyby jsi měla vystihnout náš vztah třemi slovy, jaké tři slova by to byla?",
+              image: "fotos/pregunta8.jpeg",
+              placeholder: "Napiš svá tři slova sem...",
+              anyAnswerValid: true,
+              successMessage: "Krásně řečeno! 🥰",
+              errorMessage: "Napiš alespoň pár slov, lásko. 💕"
+            },
+            {
+              type: "choice",
+              question: "Co bylo to první, čeho jsem si na tobě všiml, při našem prvním setkání?",
+              image: "fotos/Pregunta9.jpeg",
+              options: [
+                "Tvojí roztomiloučké tvářičky🥹",
+                "Tvého krásného hlásku🤗",
+                "Tvého nezapomenutelného a krásného úsměvu😍",
+                "Tvých vtipů a veselosti☺️"
+              ],
+              correctIndex: 0,
+              successMessage: "Přesně tak! 😍",
+              errorMessage: "Skoro! ✨"
+            },
+            {
+              type: "text",
+              question: "Napiš přání nebo plán, co by jsi chtěla se mnou zažít v následujícím roce našeho vztahu. ❤️",
+              image: "fotos/Pregunta10.jpeg",
+              placeholder: "Napiš své přání a odemkni dárek...",
+              anyAnswerValid: true,
+              successMessage: "Slibuji! A teď se podívej na svůj dárek! 🎁🎉",
+              errorMessage: "Napiš nejdříve své přání, lásko. 💕"
+            }
+          ],
+          reward: {
+            title: "Všechno Nejlepší k Výročí, Lásko!",
+            image: "fotos/final.jpeg",
+            message: "Děkuji ti za každý úsměv, každé objetí a každý úžasný moment po tvém boku!\n\nTouhle hrou jsem ti chtěl ukázat, jak moc mi na tobě záleží! Moc tě miluji a doufám, že se ti bude líbit dárek!💗💗",
+            locationName: "Dárek nalezneš na tvé skříni. ",
+            locationDetails: "Doporučuji ti si pro jeho vyzvednutí vzít židli! ",
+            googleMapsUrl: ""
+          }
+        }
+      }
+    };
+
+    // =====================================================================
+    // LÓGICA DE LA APLICACIÓN Y GUARDADO EN LOCALSTORAGE (GITHUB PAGES READY)
+    // =====================================================================
+    let appState = {
+      lang: CONFIG.defaultLanguage,
+      activeQuestId: "aniversario-1",
+      questProgress: {
+        "aniversario-1": {
+          currentQuestionIndex: 0,
+          completed: false,
+          writtenAnswers: {}
+        }
+      }
+    };
+    let currentScreenId = "screen-loading";
+    let isTransitioning = false;
+    let leafletMap = null;
+    let userMapMarker = null;
+    let selectedCoords = null;
+    let puzzleTiles = [];
+    let selectedPuzzleSlot = null;
+    let memoryCards = [];
+    let memoryFlipped = [];
+    let memoryMatchedCount = 0;
+
+    // Obtener el paquete de textos del idioma activo
+    function getT() {
+      return CONFIG.translations[appState.lang] || CONFIG.translations.es;
+    }
+
+    // Obtener la misión activa (por defecto la primera si no se encuentra)
+    function getActiveQuestObj(questId = appState.activeQuestId) {
+      const t = getT();
+      return t.quests.find((q) => q.id === questId) || t.quests[0];
+    }
+
+    // Obtener intro, preguntas y recompensa de la misión activa (con fallback al nivel raíz para aniversario-1)
+    function getActiveQuestContent(questId = appState.activeQuestId) {
+      const t = getT();
+      const qObj = getActiveQuestObj(questId);
+      return {
+        quest: qObj,
+        intro: qObj.intro || t.intro,
+        questions: qObj.questions || t.questions,
+        reward: qObj.reward || t.reward
+      };
+    }
+
+    // Obtener (o crear) el progreso independiente de cada misión
+    function getQuestState(questId = appState.activeQuestId) {
+      if (!appState.questProgress) {
+        appState.questProgress = {};
+      }
+      if (!appState.questProgress[questId]) {
+        appState.questProgress[questId] = {
+          currentQuestionIndex: 0,
+          completed: false,
+          writtenAnswers: {}
+        };
+      }
+      return appState.questProgress[questId];
+    }
+
+    // Cargar progreso guardado en localStorage (con migración automática del formato antiguo sin borrar nada)
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const savedLang = parsed.lang && CONFIG.translations[parsed.lang] ? parsed.lang : CONFIG.defaultLanguage;
+          const progressMap = parsed.questProgress && typeof parsed.questProgress === "object" ? parsed.questProgress : {};
+
+          // Si viene del formato antiguo (solo aniversario), migrarlo sin perder su estado ni sus palabras
+          if (!progressMap["aniversario-1"] && (typeof parsed.currentQuestionIndex === "number" || parsed.completed || parsed.writtenAnswers)) {
+            progressMap["aniversario-1"] = {
+              currentQuestionIndex: typeof parsed.currentQuestionIndex === "number" ? parsed.currentQuestionIndex : 0,
+              completed: Boolean(parsed.completed),
+              writtenAnswers: parsed.writtenAnswers && typeof parsed.writtenAnswers === "object" ? parsed.writtenAnswers : {}
+            };
+          }
+
+          appState = {
+            lang: savedLang,
+            activeQuestId: parsed.activeQuestId || "aniversario-1",
+            questProgress: progressMap
+          };
+
+          // Asegurar índices válidos en cada misión
+          Object.keys(appState.questProgress).forEach((qId) => {
+            const total = getActiveQuestContent(qId).questions.length;
+            if (appState.questProgress[qId].currentQuestionIndex >= total) {
+              appState.questProgress[qId].currentQuestionIndex = 0;
+            }
+          });
+        }
+      } catch (e) {
+        console.warn("No se pudo leer localStorage:", e);
+      }
+    }
+
+    // Guardar progreso en localStorage
+    function saveProgress() {
+      try {
+        localStorage.setItem(CONFIG.storageKey, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage:", e);
+      }
+    }
+
+    // Cambiar idioma entre Español ("es") y Checo ("cs") en cualquier momento
+    function setLanguage(langCode) {
+      if (!CONFIG.translations[langCode]) return;
+      appState.lang = langCode;
+      saveProgress();
+      updateLanguageButtons();
+      applyStaticTranslations();
+
+      // Re-renderizar la pantalla que esté visible actualmente
+      if (currentScreenId === "screen-menu") {
+        renderMenu();
+      } else if (currentScreenId === "screen-intro") {
+        showIntroScreen(pendingRestartFromZero);
+      } else if (currentScreenId === "screen-quiz") {
+        renderQuestion();
+      } else if (currentScreenId === "screen-reward") {
+        showRewardScreen(false);
+      }
+    }
+
+    function updateLanguageButtons() {
+      const btnEs = document.getElementById("lang-btn-es");
+      const btnCs = document.getElementById("lang-btn-cs");
+      const activeClasses = ["bg-rose-500", "text-white", "shadow-sm"];
+      const inactiveClasses = ["text-rose-800", "hover:bg-rose-50"];
+
+      if (appState.lang === "es") {
+        btnEs.classList.add(...activeClasses);
+        btnEs.classList.remove(...inactiveClasses);
+        btnCs.classList.remove(...activeClasses);
+        btnCs.classList.add(...inactiveClasses);
+      } else {
+        btnCs.classList.add(...activeClasses);
+        btnCs.classList.remove(...inactiveClasses);
+        btnEs.classList.remove(...activeClasses);
+        btnEs.classList.add(...inactiveClasses);
+      }
+    }
+
+    function applyStaticTranslations() {
+      const t = getT();
+      document.title = t.pageTitle;
+      document.documentElement.lang = appState.lang;
+      document.getElementById("loading-title").textContent = t.loadingTitle;
+      document.getElementById("menu-badge").textContent = t.ui.menuBadge;
+      document.getElementById("menu-footer-text").textContent = t.ui.footerText;
+      document.getElementById("reset-btn-label").textContent = t.ui.resetBtn;
+      document.getElementById("reset-confirm-text").textContent = t.ui.resetConfirmText;
+      document.getElementById("reset-confirm-yes").textContent = t.ui.resetConfirmYes;
+      document.getElementById("reset-confirm-no").textContent = t.ui.resetConfirmNo;
+      document.getElementById("intro-back-label").textContent = t.ui.backToMissions;
+      document.getElementById("quiz-back-label").textContent = t.ui.backToMissions;
+      document.getElementById("quiz-text-submit-btn").textContent = t.ui.submitAnswerBtn;
+      document.getElementById("quiz-map-hint").textContent = t.ui.mapHint;
+      document.getElementById("quiz-map-submit-btn").textContent = t.ui.mapSubmitBtn;
+      document.getElementById("quiz-puzzle-hint").textContent = t.ui.puzzleHint;
+      document.getElementById("quiz-puzzle-shuffle-btn").textContent = t.ui.puzzleShuffleBtn;
+      document.getElementById("quiz-memory-hint").textContent = t.ui.memoryHint;
+      document.getElementById("reward-completed-badge").textContent = t.ui.missionCompletedBanner;
+      document.getElementById("reward-saved-notes-title").textContent = t.ui.savedNotesTitle;
+      document.getElementById("reward-code-label").textContent = t.ui.giftCodeLabel;
+      document.getElementById("reward-location-badge").textContent = t.ui.secretLocationBadge;
+      document.getElementById("reward-maps-link").textContent = t.ui.openMapsBtn;
+      document.getElementById("reward-copy-btn").textContent = t.ui.copyClueBtn;
+      document.getElementById("copy-confirmation").textContent = t.ui.copiedConfirm;
+      document.getElementById("reward-back-menu-btn").textContent = t.ui.backToJournalBtn;
+    }
+
+    // Normalizar texto (quita tildes/diacríticos checos y españoles, pasa a minúsculas y limpia espacios)
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // Inicialización al cargar la página
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProgress();
+      updateLanguageButtons();
+      applyStaticTranslations();
+      initFakeLoading();
+      renderMenu();
+    });
+
+    // 1. Pantalla de Carga Falsa ("Fake Loading")
+    function initFakeLoading() {
+      const bar = document.getElementById("loading-progress-bar");
+      const percentText = document.getElementById("loading-percentage");
+      const statusText = document.getElementById("loading-status-text");
+
+      const totalSteps = 100;
+      const intervalTime = CONFIG.loadingDurationMs / totalSteps;
+      let progress = 0;
+
+      const timer = setInterval(() => {
+        const msgs = getT().loadingMessages;
+        progress++;
+        bar.style.width = `${progress}%`;
+        percentText.textContent = `${progress}%`;
+
+        // Cambiar mensaje según el porcentaje
+        const msgIndex = Math.min(
+          Math.floor((progress / 100) * msgs.length),
+          msgs.length - 1
+        );
+        statusText.textContent = msgs[msgIndex];
+
+        if (progress >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            switchScreen("screen-menu");
+          }, 450);
+        }
+      }, intervalTime);
+    }
+
+    // Cambio limpio entre pantallas
+    function switchScreen(targetId) {
+      currentScreenId = targetId;
+      const screens = ["screen-loading", "screen-menu", "screen-intro", "screen-quiz", "screen-reward"];
+      screens.forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === targetId) {
+          el.classList.remove("hidden");
+          // Reiniciar animación fade-in
+          el.classList.remove("fade-in");
+          void el.offsetWidth;
+          el.classList.add("fade-in");
+        } else {
+          el.classList.add("hidden");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 2. Renderizar el Menú de Misiones (Quests)
+    function renderMenu() {
+      const t = getT();
+      document.getElementById("menu-title").textContent = t.menuTitle;
+      document.getElementById("menu-subtitle").textContent = t.menuSubtitle;
+
+      const container = document.getElementById("quests-container");
+      container.innerHTML = "";
+
+      t.quests.forEach((quest, index) => {
+        const card = document.createElement("div");
+
+        if (!quest.locked) {
+          const qState = getQuestState(quest.id);
+          const qContent = getActiveQuestContent(quest.id);
+          const isCompleted = qState.completed;
+          const hasInProgress = !qState.completed && qState.currentQuestionIndex > 0;
+
+          // Tarjeta de Misión Desbloqueada (Activa)
+          card.className = "group bg-white rounded-3xl shadow-lg border-2 border-rose-200 hover:border-rose-400 overflow-hidden transition-all duration-300";
+
+          const badgeLabel = isCompleted ? t.ui.completedBadge : quest.badge;
+          const imageHtml = quest.image
+            ? `<div class="h-40 w-full overflow-hidden bg-rose-50 relative cursor-pointer" onclick="handleQuestClick('${quest.id}')">
+                 <img src="${quest.image}" alt="${quest.title}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                 <span class="absolute top-3 left-3 ${isCompleted ? "bg-emerald-600" : "bg-rose-600"} text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                   ${badgeLabel}
+                 </span>
+               </div>`
+            : "";
+
+          // Botones de acción según estado guardado
+          let actionAreaHtml = "";
+          if (isCompleted) {
+            actionAreaHtml = `
+              <div class="mt-4 pt-3 border-t border-rose-100 flex flex-col sm:flex-row gap-2">
+                <button onclick="openRewardForQuest('${quest.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-xs sm:text-sm font-semibold shadow transition">
+                  ${t.ui.viewGiftBtn}
+                </button>
+                <button onclick="startQuestQuiz('${quest.id}', true)" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold border border-rose-200 transition">
+                  ${t.ui.playAgainBtn}
+                </button>
+              </div>
+            `;
+          } else {
+            const statusText = hasInProgress
+              ? t.ui.continueStatus(qState.currentQuestionIndex + 1, qContent.questions.length)
+              : t.ui.startStatus;
+
+            actionAreaHtml = `
+              <div onclick="openIntroForQuest('${quest.id}', false)" class="mt-4 pt-3 border-t border-rose-100 flex items-center justify-between text-xs font-semibold text-rose-600 cursor-pointer">
+                <span>${statusText}</span>
+                <span>${t.ui.questionsCount(qContent.questions.length)}</span>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            ${imageHtml}
+            <div class="p-6">
+              ${!quest.image ? `<span class="inline-block ${isCompleted ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"} text-xs font-bold px-3 py-1 rounded-full mb-2">${badgeLabel}</span>` : ""}
+              <div onclick="handleQuestClick('${quest.id}')" class="flex items-start justify-between gap-3 cursor-pointer">
+                <div>
+                  <h2 class="font-serif-romantic text-xl sm:text-2xl font-bold text-rose-950 group-hover:text-rose-600 transition">
+                    ${quest.title}
+                  </h2>
+                  <p class="text-sm text-rose-800/80 mt-1 leading-relaxed">
+                    ${quest.description}
+                  </p>
+                </div>
+                <div class="shrink-0 w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold group-hover:bg-rose-600 group-hover:text-white transition">
+                  ${isCompleted ? "🎁" : "▶"}
+                </div>
+              </div>
+              ${actionAreaHtml}
+            </div>
+          `;
+        } else {
+          // Tarjeta de Misión Bloqueada (Futura)
+          card.className = "bg-white/60 rounded-3xl border border-rose-200/70 p-5 flex items-center gap-4 opacity-75 select-none";
+          card.innerHTML = `
+            <div class="w-12 h-12 rounded-2xl bg-rose-100/80 text-rose-400 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">${quest.badge}</span>
+              <h3 class="font-serif-romantic text-lg font-bold text-rose-900/70">${quest.title}</h3>
+              <p class="text-xs text-rose-700/60 mt-0.5">${quest.description}</p>
+            </div>
+          `;
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function handleQuestClick(questId) {
+      appState.activeQuestId = questId;
+      saveProgress();
+      if (getQuestState(questId).completed) {
+        showRewardScreen(false);
+      } else {
+        showIntroScreen(false);
+      }
+    }
+
+    function openIntroForQuest(questId, restartFromZero = false) {
+      appState.activeQuestId = questId;
+      saveProgress();
+      showIntroScreen(restartFromZero);
+    }
+
+    function openRewardForQuest(questId) {
+      appState.activeQuestId = questId;
+      saveProgress();
+      showRewardScreen(false);
+    }
+
+    function startQuestQuiz(questId, restartFromZero = false) {
+      appState.activeQuestId = questId;
+      startQuiz(restartFromZero);
+    }
+
+    function goToMenu() {
+      renderMenu();
+      switchScreen("screen-menu");
+    }
+
+    // 2.5. Mostrar pantalla de explicación detallada antes del Quiz
+    let pendingRestartFromZero = false;
+
+    function showIntroScreen(restartFromZero = false) {
+      const content = getActiveQuestContent();
+      const qState = getQuestState();
+      pendingRestartFromZero = restartFromZero;
+
+      document.getElementById("intro-badge").textContent = content.intro.badge;
+      document.getElementById("intro-title").textContent = content.intro.title;
+      document.getElementById("intro-description").textContent = content.intro.description;
+
+      const introImgWrapper = document.getElementById("intro-image-wrapper");
+      const introImg = document.getElementById("intro-image");
+      if (content.intro.image && content.intro.image.trim() !== "") {
+        introImg.src = content.intro.image;
+        introImg.onerror = () => introImgWrapper.classList.add("hidden");
+        introImgWrapper.classList.remove("hidden");
+      } else {
+        introImgWrapper.classList.add("hidden");
+      }
+
+      const startBtn = document.getElementById("intro-start-btn");
+      const hasInProgress = !restartFromZero && !qState.completed && qState.currentQuestionIndex > 0;
+      startBtn.textContent = hasInProgress
+        ? content.intro.continueButtonText
+        : content.intro.startButtonText;
+
+      switchScreen("screen-intro");
+    }
+
+    function proceedFromIntro() {
+      startQuiz(pendingRestartFromZero);
+    }
+
+    // 3. Lógica del Quiz (Soporta opción múltiple, texto, mapa, puzzle y memoria)
+    function startQuiz(restartFromZero = false) {
+      const qState = getQuestState();
+      if (restartFromZero) {
+        qState.currentQuestionIndex = 0;
+        qState.completed = false;
+        qState.writtenAnswers = {};
+        saveProgress();
+      }
+      isTransitioning = false;
+      switchScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const t = getT();
+      const content = getActiveQuestContent();
+      const qState = getQuestState();
+      const total = content.questions.length;
+      const idx = qState.currentQuestionIndex;
+      const q = content.questions[idx];
+
+      // Actualizar contadores y barra
+      document.getElementById("quiz-progress-label").textContent = t.ui.questionProgress(idx + 1, total);
+      const pct = ((idx + 1) / total) * 100;
+      document.getElementById("quiz-progress-bar").style.width = `${pct}%`;
+
+      // Imagen opcional (en el tipo "puzzle" la imagen va en el tablero)
+      const imgWrapper = document.getElementById("quiz-image-wrapper");
+      const imgEl = document.getElementById("quiz-image");
+      if (q.type !== "puzzle" && q.image && q.image.trim() !== "") {
+        imgEl.src = q.image;
+        imgEl.onerror = () => imgWrapper.classList.add("hidden");
+        imgWrapper.classList.remove("hidden");
+      } else {
+        imgWrapper.classList.add("hidden");
+      }
+
+      // Texto de pregunta
+      document.getElementById("quiz-question-text").textContent = q.question;
+
+      // Limpiar feedback previo
+      const feedbackEl = document.getElementById("quiz-feedback");
+      feedbackEl.classList.add("hidden");
+      feedbackEl.textContent = "";
+
+      const optionsContainer = document.getElementById("quiz-options-container");
+      const textForm = document.getElementById("quiz-text-form");
+      const textInput = document.getElementById("quiz-text-input");
+      const mapContainer = document.getElementById("quiz-map-container");
+      const puzzleContainer = document.getElementById("quiz-puzzle-container");
+      const memoryContainer = document.getElementById("quiz-memory-container");
+
+      // Ocultar todos los modos antes de mostrar el actual
+      optionsContainer.classList.add("hidden");
+      textForm.classList.add("hidden");
+      mapContainer.classList.add("hidden");
+      puzzleContainer.classList.add("hidden");
+      memoryContainer.classList.add("hidden");
+
+      if (q.type === "puzzle") {
+        puzzleContainer.classList.remove("hidden");
+        initPuzzleGame(q);
+      } else if (q.type === "memory") {
+        memoryContainer.classList.remove("hidden");
+        initMemoryGame(q);
+      } else if (q.type === "map") {
+        mapContainer.classList.remove("hidden");
+        initInteractiveMap(q);
+      } else if (q.type === "text") {
+        textForm.classList.remove("hidden");
+        textInput.placeholder = q.placeholder || "";
+        textInput.value = qState.writtenAnswers[idx] || "";
+        setTimeout(() => textInput.focus(), 150);
+      } else {
+        optionsContainer.classList.remove("hidden");
+        optionsContainer.innerHTML = "";
+
+        const letters = ["A", "B", "C", "D", "E"];
+        (q.options || []).forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-rose-100 bg-rose-50/40 hover:bg-rose-100/70 hover:border-rose-300 text-rose-950 font-medium text-sm sm:text-base transition-all duration-200 flex items-center gap-3 active:scale-[0.99]";
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-xl bg-white border border-rose-200 text-rose-600 font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+              ${letters[optIdx] || optIdx + 1}
+            </span>
+            <span>${optText}</span>
+          `;
+          btn.onclick = () => handleChoiceAnswer(optIdx, btn);
+          optionsContainer.appendChild(btn);
+        });
+      }
+    }
+
+    function advanceAfterCorrectAnswer(q) {
+      const content = getActiveQuestContent();
+      const qState = getQuestState();
+      isTransitioning = true;
+      const feedbackEl = document.getElementById("quiz-feedback");
+      feedbackEl.className = "mt-5 p-4 rounded-2xl text-sm font-semibold text-center bg-emerald-50 text-emerald-800 border border-emerald-200 fade-in";
+      feedbackEl.textContent = q.successMessage;
+      feedbackEl.classList.remove("hidden");
+
+      setTimeout(() => {
+        qState.currentQuestionIndex++;
+        isTransitioning = false;
+
+        if (qState.currentQuestionIndex < content.questions.length) {
+          saveProgress();
+          renderQuestion();
+        } else {
+          qState.completed = true;
+          qState.currentQuestionIndex = 0;
+          saveProgress();
+          showRewardScreen(true);
+        }
+      }, 1600);
+    }
+
+    // Minijuego 1: Rompecabezas 8x8 (64 piezas) tocando dos piezas para intercambiarlas
+    const PUZZLE_SIZE = 8; // 8x8 = 64 piezas
+
+    function initPuzzleGame(q) {
+      const total = PUZZLE_SIZE * PUZZLE_SIZE;
+      selectedPuzzleSlot = null;
+      puzzleTiles = Array.from({ length: total }, (_, i) => i);
+      shuffleArrayNoSolved(puzzleTiles);
+      renderPuzzleBoard(q.image || "https://placehold.co/600x600/ffe4e6/9f1239?text=Feliz+Navidad+%F0%9F%8E%84", q);
+    }
+
+    function shuffleCurrentPuzzle() {
+      if (isTransitioning) return;
+      const q = getActiveQuestContent().questions[getQuestState().currentQuestionIndex];
+      selectedPuzzleSlot = null;
+      shuffleArrayNoSolved(puzzleTiles);
+      renderPuzzleBoard(q.image || "https://placehold.co/600x600/ffe4e6/9f1239?text=Feliz+Navidad+%F0%9F%8E%84", q);
+    }
+
+    function shuffleArrayNoSolved(arr) {
+      do {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      } while (arr.every((val, idx) => val === idx));
+    }
+
+    function renderPuzzleBoard(imgUrl, q) {
+      const board = document.getElementById("quiz-puzzle-board");
+      board.innerHTML = "";
+      const stepPct = 100 / (PUZZLE_SIZE - 1);
+      puzzleTiles.forEach((tileValue, slotIdx) => {
+        const row = Math.floor(tileValue / PUZZLE_SIZE);
+        const col = tileValue % PUZZLE_SIZE;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `relative rounded-[2px] overflow-hidden bg-rose-200 transition-all duration-150 ${
+          selectedPuzzleSlot === slotIdx
+            ? "ring-2 ring-rose-500 scale-95 z-10 shadow-xl"
+            : "hover:brightness-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-1px_2px_rgba(0,0,0,0.28)] border border-white/40"
+        }`;
+        btn.style.backgroundImage = `url('${imgUrl}')`;
+        btn.style.backgroundSize = `${PUZZLE_SIZE * 100}% ${PUZZLE_SIZE * 100}%`;
+        btn.style.backgroundPosition = `${col * stepPct}% ${row * stepPct}%`;
+        btn.onclick = () => {
+          if (isTransitioning) return;
+          if (selectedPuzzleSlot === null) {
+            selectedPuzzleSlot = slotIdx;
+            renderPuzzleBoard(imgUrl, q);
+          } else if (selectedPuzzleSlot === slotIdx) {
+            selectedPuzzleSlot = null;
+            renderPuzzleBoard(imgUrl, q);
+          } else {
+            [puzzleTiles[selectedPuzzleSlot], puzzleTiles[slotIdx]] = [puzzleTiles[slotIdx], puzzleTiles[selectedPuzzleSlot]];
+            selectedPuzzleSlot = null;
+            renderPuzzleBoard(imgUrl, q);
+            if (puzzleTiles.every((val, idx) => val === idx)) {
+              advanceAfterCorrectAnswer(q);
+            }
+          }
+        };
+        board.appendChild(btn);
+      });
+    }
+
+    // Minijuego 2: Juego de Memoria / Parejas de emojis
+    function initMemoryGame(q) {
+      const baseEmojis = q.emojis && q.emojis.length ? q.emojis : ["🎄", "🎁", "❤️", "✨", "⛄", "🍪"];
+      memoryCards = [...baseEmojis, ...baseEmojis].sort(() => Math.random() - 0.5).map((emoji) => ({
+        emoji,
+        flipped: false,
+        matched: false
+      }));
+      memoryFlipped = [];
+      memoryMatchedCount = 0;
+      renderMemoryBoard(q);
+    }
+
+    function renderMemoryBoard(q) {
+      const board = document.getElementById("quiz-memory-board");
+      board.innerHTML = "";
+      memoryCards.forEach((card, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isShown = card.flipped || card.matched;
+        btn.className = `aspect-square rounded-2xl text-2xl sm:text-3xl font-bold flex items-center justify-center transition-all duration-200 border-2 shadow-sm ${
+          card.matched
+            ? "bg-emerald-50 border-emerald-300 scale-95"
+            : isShown
+            ? "bg-white border-rose-300"
+            : "bg-gradient-to-br from-rose-400 to-pink-500 border-rose-300 text-white hover:scale-105"
+        }`;
+        btn.textContent = isShown ? card.emoji : "❓";
+        btn.onclick = () => handleMemoryFlip(idx, q);
+        board.appendChild(btn);
+      });
+    }
+
+    function handleMemoryFlip(idx, q) {
+      if (isTransitioning || memoryFlipped.length >= 2) return;
+      const card = memoryCards[idx];
+      if (card.flipped || card.matched) return;
+
+      card.flipped = true;
+      memoryFlipped.push(idx);
+      renderMemoryBoard(q);
+
+      if (memoryFlipped.length === 2) {
+        const [a, b] = memoryFlipped;
+        if (memoryCards[a].emoji === memoryCards[b].emoji) {
+          memoryCards[a].matched = true;
+          memoryCards[b].matched = true;
+          memoryFlipped = [];
+          memoryMatchedCount += 2;
+          renderMemoryBoard(q);
+          if (memoryMatchedCount === memoryCards.length) {
+            advanceAfterCorrectAnswer(q);
+          }
+        } else {
+          setTimeout(() => {
+            memoryCards[a].flipped = false;
+            memoryCards[b].flipped = false;
+            memoryFlipped = [];
+            renderMemoryBoard(q);
+          }, 700);
+        }
+      }
+    }
+
+    // Inicializar mapa OpenStreetMap con Leaflet para preguntas de ubicación
+    function initInteractiveMap(q) {
+      selectedCoords = null;
+
+      if (leafletMap) {
+        leafletMap.remove();
+        leafletMap = null;
+        userMapMarker = null;
+      }
+
+      const center = [q.centerLat || 50.0875, q.centerLng || 14.4213];
+      const zoom = q.initialZoom || 13;
+
+      leafletMap = L.map("quiz-leaflet-map").setView(center, zoom);
+
+      // Capa de mapa Esri World Street Map (gratuita, sin API key y compatible con previews y GitHub Pages)
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, OpenStreetMap contributors'
+      }).addTo(leafletMap);
+
+      const heartPinIcon = L.divIcon({
+        html: '<div style="font-size: 28px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); transform: translate(-4px, -18px);">📍</div>',
+        className: "custom-heart-pin",
+        iconSize: [28, 28],
+        iconAnchor: [10, 14]
+      });
+
+      leafletMap.on("click", (e) => {
+        if (isTransitioning) return;
+        selectedCoords = e.latlng;
+        if (userMapMarker) {
+          userMapMarker.setLatLng(e.latlng);
+        } else {
+          userMapMarker = L.marker(e.latlng, { icon: heartPinIcon }).addTo(leafletMap);
+        }
+      });
+
+      // Asegurar que Leaflet ajuste bien su tamaño tras hacerse visible el contenedor
+      setTimeout(() => {
+        if (leafletMap) leafletMap.invalidateSize();
+      }, 200);
+    }
+
+    // Cálculo de distancia en metros entre dos coordenadas (Fórmula de Haversine)
+    function getDistanceInMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function handleMapSubmit() {
+      if (isTransitioning) return;
+
+      const t = getT();
+      const q = getActiveQuestContent().questions[getQuestState().currentQuestionIndex];
+      const feedbackEl = document.getElementById("quiz-feedback");
+
+      if (!selectedCoords) {
+        feedbackEl.className = "mt-5 p-4 rounded-2xl text-sm font-semibold text-center bg-amber-50 text-amber-900 border border-amber-200 fade-in";
+        feedbackEl.textContent = t.ui.mapNoPinError;
+        feedbackEl.classList.remove("hidden");
+        return;
+      }
+
+      const distance = getDistanceInMeters(
+        selectedCoords.lat,
+        selectedCoords.lng,
+        q.targetLat,
+        q.targetLng
+      );
+      const allowedRadius = q.radiusMeters || 150;
+
+      if (distance <= allowedRadius) {
+        // Dibujar un círculo romántico verde donde acertó
+        L.circle([q.targetLat, q.targetLng], {
+          color: "#10b981",
+          fillColor: "#34d399",
+          fillOpacity: 0.25,
+          radius: allowedRadius
+        }).addTo(leafletMap);
+
+        advanceAfterCorrectAnswer(q);
+      } else {
+        feedbackEl.className = "mt-5 p-4 rounded-2xl text-sm font-semibold text-center bg-amber-50 text-amber-900 border border-amber-200 fade-in";
+        feedbackEl.textContent = typeof t.ui.mapTooFarHint === "function"
+          ? t.ui.mapTooFarHint(distance)
+          : q.errorMessage;
+        feedbackEl.classList.remove("hidden");
+      }
+    }
+
+    function handleChoiceAnswer(selectedIndex, buttonEl) {
+      if (isTransitioning) return;
+
+      const q = getActiveQuestContent().questions[getQuestState().currentQuestionIndex];
+      const feedbackEl = document.getElementById("quiz-feedback");
+
+      if (selectedIndex === q.correctIndex) {
+        buttonEl.classList.remove("border-rose-100", "bg-rose-50/40");
+        buttonEl.classList.add("border-emerald-400", "bg-emerald-50", "text-emerald-900");
+        advanceAfterCorrectAnswer(q);
+      } else {
+        buttonEl.classList.remove("animate-shake");
+        void buttonEl.offsetWidth;
+        buttonEl.classList.add("animate-shake", "border-rose-400", "bg-rose-100/80");
+
+        feedbackEl.className = "mt-5 p-4 rounded-2xl text-sm font-semibold text-center bg-amber-50 text-amber-900 border border-amber-200 fade-in";
+        feedbackEl.textContent = q.errorMessage;
+        feedbackEl.classList.remove("hidden");
+      }
+    }
+
+    function handleTextSubmit(event) {
+      event.preventDefault();
+      if (isTransitioning) return;
+
+      const t = getT();
+      const qState = getQuestState();
+      const idx = qState.currentQuestionIndex;
+      const q = getActiveQuestContent().questions[idx];
+      const inputEl = document.getElementById("quiz-text-input");
+      const feedbackEl = document.getElementById("quiz-feedback");
+      const rawValue = inputEl.value.trim();
+
+      if (!rawValue) {
+        inputEl.classList.remove("animate-shake");
+        void inputEl.offsetWidth;
+        inputEl.classList.add("animate-shake");
+        feedbackEl.className = "mt-5 p-4 rounded-2xl text-sm font-semibold text-center bg-amber-50 text-amber-900 border border-amber-200 fade-in";
+        feedbackEl.textContent = t.ui.emptyTextError;
+        feedbackEl.classList.remove("hidden");
+        return;
+      }
+
+      let isValid = false;
+      if (q.anyAnswerValid) {
+        isValid = true;
+      } else {
+        const normalizedUser = normalizeText(rawValue);
+        // Comprueba respuestas aceptadas en ambos idiomas por si responde en cualquiera de los dos
+        const esQuest = CONFIG.translations.es.quests.find((item) => item.id === appState.activeQuestId);
+        const csQuest = CONFIG.translations.cs.quests.find((item) => item.id === appState.activeQuestId);
+        const esList = esQuest && esQuest.questions ? esQuest.questions : CONFIG.translations.es.questions;
+        const csList = csQuest && csQuest.questions ? csQuest.questions : CONFIG.translations.cs.questions;
+        const acceptedEs = (esList[idx]?.acceptedAnswers || []).map(normalizeText);
+        const acceptedCs = (csList[idx]?.acceptedAnswers || []).map(normalizeText);
+        isValid = acceptedEs.includes(normalizedUser) || acceptedCs.includes(normalizedUser);
+      }
+
+      if (isValid) {
+        // Guardar lo que ella escribió en esta misión
+        qState.writtenAnswers[idx] = rawValue;
+        saveProgress();
+        advanceAfterCorrectAnswer(q);
+      } else {
+        inputEl.classList.remove("animate-shake");
+        void inputEl.offsetWidth;
+        inputEl.classList.add("animate-shake", "border-rose-400");
+
+        feedbackEl.className = "mt-5 p-4 rounded-2xl text-sm font-semibold text-center bg-amber-50 text-amber-900 border border-amber-200 fade-in";
+        feedbackEl.textContent = q.errorMessage;
+        feedbackEl.classList.remove("hidden");
+      }
+    }
+
+    // 4. Pantalla Final y Celebración
+    function showRewardScreen(withConfetti = true) {
+      const t = getT();
+      const content = getActiveQuestContent();
+      const qState = getQuestState();
+      document.getElementById("reward-title").textContent = content.reward.title;
+      document.getElementById("reward-message").textContent = content.reward.message;
+      document.getElementById("reward-location-name").textContent = content.reward.locationName;
+      document.getElementById("reward-location-details").textContent = content.reward.locationDetails;
+
+      // Mostrar caja de código de tarjeta regalo si la misión tiene giftCode
+      const codeWrapper = document.getElementById("reward-code-wrapper");
+      const codeValue = document.getElementById("reward-code-value");
+      const copyBtn = document.getElementById("reward-copy-btn");
+      const locBadge = document.getElementById("reward-location-badge");
+      if (content.reward.giftCode && content.reward.giftCode.trim() !== "") {
+        codeValue.textContent = content.reward.giftCode;
+        codeWrapper.classList.remove("hidden");
+        locBadge.textContent = t.ui.giftCodeBadge;
+        copyBtn.textContent = t.ui.copyCodeBtn;
+      } else {
+        codeWrapper.classList.add("hidden");
+        locBadge.textContent = t.ui.secretLocationBadge;
+        copyBtn.textContent = t.ui.copyClueBtn;
+      }
+
+      // Mostrar las respuestas escritas que quedaron guardadas en esta misión
+      const notesWrapper = document.getElementById("reward-saved-notes-wrapper");
+      const notesList = document.getElementById("reward-saved-notes-list");
+      notesList.innerHTML = "";
+
+      const entries = Object.entries(qState.writtenAnswers || {});
+      if (entries.length > 0) {
+        entries.forEach(([qIdx, answerText]) => {
+          const questionObj = content.questions[Number(qIdx)];
+          if (questionObj && answerText) {
+            const item = document.createElement("div");
+            item.className = "bg-rose-50/60 p-3.5 rounded-xl border border-rose-100";
+            item.innerHTML = `
+              <p class="text-xs font-semibold text-rose-600 mb-1">${questionObj.question}</p>
+              <p class="text-sm text-rose-950 italic">“${escapeHtml(answerText)}”</p>
+            `;
+            notesList.appendChild(item);
+          }
+        });
+        notesWrapper.classList.toggle("hidden", notesList.children.length === 0);
+      } else {
+        notesWrapper.classList.add("hidden");
+      }
+
+      const rewardImgWrapper = document.getElementById("reward-image-wrapper");
+      const rewardImg = document.getElementById("reward-image");
+      if (content.reward.image && content.reward.image.trim() !== "") {
+        rewardImg.src = content.reward.image;
+        rewardImg.onerror = () => rewardImgWrapper.classList.add("hidden");
+        rewardImgWrapper.classList.remove("hidden");
+      } else {
+        rewardImgWrapper.classList.add("hidden");
+      }
+
+      const mapsLink = document.getElementById("reward-maps-link");
+      if (content.reward.googleMapsUrl && content.reward.googleMapsUrl.trim() !== "") {
+        mapsLink.href = content.reward.googleMapsUrl;
+        mapsLink.classList.remove("hidden");
+      } else {
+        mapsLink.classList.add("hidden");
+      }
+
+      switchScreen("screen-reward");
+      if (withConfetti) {
+        launchConfetti();
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Funciones para reiniciar progreso desde el pie de página
+    function requestResetProgress() {
+      document.getElementById("reset-confirm-box").classList.remove("hidden");
+    }
+
+    function cancelResetProgress() {
+      document.getElementById("reset-confirm-box").classList.add("hidden");
+    }
+
+    function confirmResetProgress() {
+      const currentLang = appState.lang;
+      try {
+        localStorage.removeItem(CONFIG.storageKey);
+      } catch (e) {}
+      appState = {
+        lang: currentLang,
+        activeQuestId: "aniversario-1",
+        questProgress: {
+          "aniversario-1": {
+            currentQuestionIndex: 0,
+            completed: false,
+            writtenAnswers: {}
+          }
+        }
+      };
+      saveProgress();
+      cancelResetProgress();
+      renderMenu();
+    }
+
+    // Copiar código de regalo o pista al portapapeles de forma segura
+    function copyLocationText() {
+      const t = getT();
+      const reward = getActiveQuestContent().reward;
+      const hasCode = reward.giftCode && reward.giftCode.trim() !== "";
+      const textToCopy = hasCode
+        ? reward.giftCode.trim()
+        : `${reward.locationName} - ${reward.locationDetails}`;
+      const tempInput = document.createElement("textarea");
+      tempInput.value = textToCopy;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+
+      const confirmMsg = document.getElementById("copy-confirmation");
+      confirmMsg.textContent = hasCode ? t.ui.copiedCodeConfirm : t.ui.copiedConfirm;
+      confirmMsg.classList.remove("hidden");
+      setTimeout(() => confirmMsg.classList.add("hidden"), 3000);
+    }
+
+    // Lluvia de corazones y confeti al ganar
+    function launchConfetti() {
+      const emojis = ["❤️", "💖", "✨", "🎁", "💕", "🌹"];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece text-xl sm:text-2xl";
+        piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+        piece.style.animationDelay = `${Math.random() * 0.8}s`;
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, 5500);
+      }
+    }
+  </script>
+</body>
+</html>
