@@ -504,7 +504,7 @@
               badge: "Misión #2 • Especial Navidad 🎄",
               title: "Nuestra Navidad",
               description: "Minijuegos y rompecabezas divertidos para abrir tu regalito de Navidad a distancia.",
-              image: "fotos/portada2.jpeg",
+              image: "https://placehold.co/600x300/dcfce7/166534?text=Especial+de+Navidad+%F0%9F%8E%84%E2%9C%A8",
               locked: false,
               intro: {
                 badge: "Especial de Navidad 🎄",
@@ -1500,11 +1500,12 @@
       }, 1600);
     }
 
-    // Minijuego 1: Rompecabezas 8x8 (64 piezas) tocando dos piezas para intercambiarlas
-    const PUZZLE_SIZE = 8; // 8x8 = 64 piezas
+    // Minijuego 1: Rompecabezas 8x4 (32 piezas) tocando dos piezas para intercambiarlas
+    const PUZZLE_COLS = 8;
+    const PUZZLE_ROWS = 4; // 8x4 = 32 piezas
 
     function initPuzzleGame(q) {
-      const total = PUZZLE_SIZE * PUZZLE_SIZE;
+      const total = PUZZLE_COLS * PUZZLE_ROWS;
       selectedPuzzleSlot = null;
       puzzleTiles = Array.from({ length: total }, (_, i) => i);
       shuffleArrayNoSolved(puzzleTiles);
@@ -1531,10 +1532,11 @@
     function renderPuzzleBoard(imgUrl, q) {
       const board = document.getElementById("quiz-puzzle-board");
       board.innerHTML = "";
-      const stepPct = 100 / (PUZZLE_SIZE - 1);
+      const stepX = 100 / (PUZZLE_COLS - 1);
+      const stepY = 100 / (PUZZLE_ROWS - 1);
       puzzleTiles.forEach((tileValue, slotIdx) => {
-        const row = Math.floor(tileValue / PUZZLE_SIZE);
-        const col = tileValue % PUZZLE_SIZE;
+        const row = Math.floor(tileValue / PUZZLE_COLS);
+        const col = tileValue % PUZZLE_COLS;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `relative rounded-[2px] overflow-hidden bg-rose-200 transition-all duration-150 ${
@@ -1543,8 +1545,8 @@
             : "hover:brightness-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-1px_2px_rgba(0,0,0,0.28)] border border-white/40"
         }`;
         btn.style.backgroundImage = `url('${imgUrl}')`;
-        btn.style.backgroundSize = `${PUZZLE_SIZE * 100}% ${PUZZLE_SIZE * 100}%`;
-        btn.style.backgroundPosition = `${col * stepPct}% ${row * stepPct}%`;
+        btn.style.backgroundSize = `${PUZZLE_COLS * 100}% ${PUZZLE_ROWS * 100}%`;
+        btn.style.backgroundPosition = `${col * stepX}% ${row * stepY}%`;
         btn.onclick = () => {
           if (isTransitioning) return;
           if (selectedPuzzleSlot === null) {
